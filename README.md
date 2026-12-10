@@ -1,141 +1,123 @@
-![Sovereign Intelligence 1.0](launch-kit/assets/si_1_0_hero_banner.jpg)
+![Sovereign Intelligence 2.0](launch-kit/assets/si_1_0_hero_banner.jpg)
 
-# Sovereign Intelligence 1.0
+# Sovereign Intelligence 2.0
 
 > **Sovereign, not super:** intelligence you own, run on hardware you own, and can check yourself.
 
-Sovereign Intelligence 1.0 and AienOS are built in **Omega — the language of intelligence**: one shared tongue connecting human-readable Omega NG infix and Lean 4 proofs for people, compact prefix and Omegese for agents, and bare CPU/GPU silicon grown from a 408-byte seed with zero hidden runtimes.
+## What Sovereign Intelligence 2.0 Unlocks For You
+
+Most AI software today asks you to rent someone else's computer, trust a black-box binary, and guess whether your program still obeys its rules when the machine heats up or gets attacked.
+
+Sovereign Intelligence 2.0 gives you a complete pure-Omega computing stack you own from a **408-byte seed** up to live hardware. Think of it like owning the blueprints, the factory, and the torque wrench for your own car instead of leasing a locked subscription box:
+
+- **One shared language (Omega: The Language of Intelligence):** People read clean infix Omega NG and Lean 4 proofs. Agents write compact prefix Omega and Omegese. Both compile to the exact same ΩIR, the exact same `SEMANTIC_ID`, and the exact same machine bytes.
+- **No blind trust in comments or peers:** The compiler proves purity structurally, refuses silent tampering fail-closed, and verifies remote results with Ed25519 receipts, Freivalds checks, and Merkle bisection before admitting a single byte into cache.
+- **Zero-ask pledge:** Nothing is for sale. No login, no email wall, no waitlist, no telemetry, and no cookies.
 
 ---
 
-## Why Omega NG Exists: Never Take an Agent's Word for It
+## Release Status (v2.0.0, 2026-12-10)
 
-I get it — canonical prefix Omega isn't easy for humans to read. You shouldn't have to take an agent's word for what it wrote. **Omega NG** gives humans a clean, readable, Lean 4–verified infix surface attached directly to canonical Omega **bit for bit** — identical ΩIR, identical `SEMANTIC_ID`, and identical verified binary output, down to the last instruction byte.
+Sovereign Intelligence 2.0 is **LIVE (`STAMP 2.0-READY`)** across the pure-Omega 5-pillar stack, Lean 4 proofs, `q36-serve` hook, `aienux` runtime bridge, and multi-host verification on DGX Spark, Apple Silicon MacBook, and Raspberry Pi 5.
+
+Every claim below separates **what is verified today** from **what has not run on physical hardware yet**. Full digests and logs live in [`evidence/RECEIPTS-2.0.md`](evidence/RECEIPTS-2.0.md) and [`MANIFEST-2.0.tsv`](MANIFEST-2.0.tsv).
+
+### Architecture: Stage 0 Spine + 5 Pillars
+
+```text
+  408-byte seed0.hex -> hex1 -> asm2 -> om4 -> seed/out/omc (6ac2b1e7...)
+                                                    |
+                      +-----------------------------+-----------------------------+
+                      |                  Stage 0: Omega-IR v2 Spine               |
+                      |   28-byte physical contracts + structural ck_pure check   |
+                      +-------+----------+-----------+-----------+----------------+
+                              |          |           |           |                |
+                              v          v           v           v                v
+                           Pillar 1   Pillar 2    Pillar 3    Pillar 4         Pillar 5
+                         omega-metabd OMEGA-MEMO  Physics     Reversible       omega-mesh
+                         W^X Proof=7  Pure CAS    WattCBF     OTKJ + SLAB      Ed25519 + BFT
+                         EGP3 + OOD   Dominance   Lean 4      18-way Fork      Zero-Trust LAN
+```
+
+| Stage | Subsystem | What It Solves | Verified Gate Result (Pinned `omc` `6ac2b1e7...`) | Evidence Scope |
+|---|---|---|---|---|
+| **Stage 0** | `ΩIR v2` Spine | Structural purity (`ck_pure`), 28-byte physical contracts, bit-exact infix/prefix parity | `GATE-IR-V2 PASS checks=49 neg_controls=19 cli_checks=15 cli_neg=16` + `NGIRGATE PASS cases=302` | `HOST-VERIFIED` |
+| **Pillar 1 (Stage 4)** | `omega-metabd` | Live self-specialization with strict `W^X` (`0600 -> SHA-256 -> 0500 RX`), `proof_mask == 7`, and OOD rollback | `GATE-METABD PASS checks=93 neg_controls=8 mut_kills=5 swaps=3 rollbacks=2 rwx_refusals=6` | `HOST-VERIFIED` |
+| **Pillar 2 (Stage 1)** | `OMEGA-MEMO` | Disk-backed content-addressed cache for structurally `@pure` functions with one-way precision dominance and loud disk-floor alarms | `GATE-MEMO PASS checks=72 neg_controls=19 xproc=3 entries=129 cli_checks=5 cli_neg=1` | `HOST-VERIFIED` |
+| **Pillar 3 (Stage 3)** | Physics-Typed Computing | Lean-proved hierarchy (`WattCBF > @err > @deadline`), dynamic thermal precision scaling, `hw_writes=0` | `GATE_PHYSICS PASS checks=10/10 neg_controls=10 hw_writes=0` + `PhysicsDispatch.lean` (`0 sorry`) | `HOST-VERIFIED` (`DRY_RUN_READONLY`) |
+| **Pillar 4 (Stage 2)** | Reversible & Counterfactual Replay | Hash-chained `OTKJ` v1 token journal, `SLAB` checkpoints, 18-branch counterfactual fork, `534x` delta compression | `GATE-REPLAY PASS checks=55 neg_controls=11 live_checks=17 live_neg=1` | `HOST-VERIFIED` |
+| **Pillar 5 (Stage 5)** | `omega-mesh` | Zero-trust personal silicon mesh: Ed25519 receipts, Freivalds (`os_rng=1`), Merkle bisection, BFT quorum, `0.0.0.0` bind refused | `GATE_MESH PASS checks=7/7 neg_controls=34 hw_writes=0` | `HOST-VERIFIED` |
+| **Integration** | `apps/si2-live` | End-to-end 5-pillar daemon + native Apple Silicon Mach-O peer (`2x` bit-identical builds) | `GATE_SI2_LIVE PASS checks=6 neg_controls=6 killed_mutants=3` + MacBook `selfcheck` + Pi 5 LAN `100/100` + MacBook-to-Spark `9/9` | `HOST-VERIFIED` + `LAN-EXERCISED` |
+| **Production Wiring** | `q36-serve` & `aienux` | Pure-OM-2 5-pillar serving hook (`5,524 B`) and `aienux` runtime bridge (`5,076 B`) | `Q36_SERVE_SI2_HOOK: PASS (5/5, 4/4 neg)` + `AIENUX_SI2_RUNTIME: PASS (5/5, 6/6 neg)` | `HOST-VERIFIED` (`hw_writes=0`) |
+| **Formal Proofs** | Lean 4 (`4.36.0`) | `PhysicsDispatch.lean`, `WattCBF.lean`, `NgEGraphIR.lean`, `Antibody17.lean` | `4/4 PASS`, `sorry_count=0`, `native_decide_count=0`, `#print axioms: [propext, Classical.choice, Quot.sound]`, `broken_model_controls: 18` (`18` broken-model negative controls refuted) | `HOST-VERIFIED` |
+| **GB10 Silicon Reflex** | `omega-gpu-vfio` | Zero-`nvidia.ko` userspace `vfio-pci` (IOMMU group 20) BAR0 doorbell reflex | `MICROKERNEL_SASS_PASS` (`256 ticks`, `p50=9,376 ns`, `fault_st=0`, `XID_DELTA=0`, `hw_writes=0`, `payload_bytes=256`, `workload_kind=vfio_bar0_doorbell_reflex`) in `SI2-PRODUCTION-QUAL-20261129` | `QUALIFIED_SILICON` (`MICROKERNEL_SASS_PASS`) |
+
+---
+
+## Verify It Yourself Today (Offline, 60 Seconds)
+
+Never pipe remote scripts into a shell. Always verify SHA-256 digests fail-closed first.
+
+### 1. Check This Release Repository Fail-Closed
+```sh
+shasum -a 256 -c SHA256SUMS-2.0.txt
+sh install-si-2.0.sh --profile full --dry-run
+sh install-si-2.0.sh --profile full --dry-run --json
+```
+
+### 2. Verify the Pinned Compiler and Rebuild From the 408-Byte Seed
+```sh
+git clone https://interplane.io/drakestapleton/omega-mv.git
+cd omega-mv
+sha256sum -c seed/out/omc.sha256
+sh seed/omega-from-seed.sh
+```
+
+### 3. macOS Apple Silicon (`arm64`)
+Zero Apple signing or notarization fees:
+```sh
+brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git
+brew install drakestapleton/omega/omc
+```
+To train your own personal `OLLMSP01` strands locally in **Omega Studio** (`omega-helix`):
+```sh
+git clone https://interplane.io/drakestapleton/omega-helix.git && cd omega-helix
+sh install.sh
+omega-helix
+omega-helix agent --json
+```
+
+### 4. Windows 10/11 (WSL 2 + Online Compiler)
+No native Windows `.exe` is shipped. Run the verified static `x86linux` ELF inside **WSL 2** (`https://interplane.io/omega/#downloads`) after `sha256sum -c`, or compile directly in the zero-JS browser sandbox at `https://interplane.io/omega/compile/`.
+
+---
+
+## What Is NOT Run / NOT Qualified Yet (Honest Boundaries)
+
+I keep unrun physical hardware checks clearly labeled so nothing is overstated:
+
+1. **Physical Bare-Metal `SPARK.EFI` Cold-Boot (`DRA-938`):** `PHYSICAL_SILICON=NOT_RUN`. The 20-core `SPARK.EFI` boot path (`SMP_ONLINE 20/20`, SMMUv3, read-only NVMe + GPT + ext4 + `OMFWBND1`) is `EXERCISED_EMULATED` in QEMU/EDK2 only and awaits an attended physical console ceremony per [`PHYSICAL-BOOT-RUNBOOK.md`](PHYSICAL-BOOT-RUNBOOK.md).
+2. **External GPUs for Live SI 2.0 Dispatch:** `PHYSICAL_SILICON=NOT_RUN` on NVIDIA RTX 5090 (`sm_120`), AMD Instinct MI300X (`gfx942`), AMD Strix Halo (`gfx1151`), and Intel Arc Xe2 (`drm/xe`).
+3. **Bare-Metal x86-64 Linux Hardware:** `PHYSICAL_SILICON=NOT_RUN`. x86-64 binaries and `execpure` are `EXERCISED_EMULATED` under `qemu-x86_64`.
 
 ---
 
 ## The Sovereign Intelligent Agent Manifesto
 
-- **Individual, never collective:** A Sovereign Intelligent Agent is not "AI," not a "bot," and not a collective mind. It is a **verifiable, bit-for-bit, locally controlled, human-owned tool** on a **solo, individual level** — not conscious itself, but an **extension of an individual human's consciousness and humanity**, just as cars, phones, and houses become extensions of the person who owns them.
-- **Individual consciousness, open interconnection:** There is no collective "human consciousness" — only **individual consciousness**: each person's own unique, individually crafted consciousness, interconnected with others through communication, interaction, daily life, and now the internet. **AienOS / Sovereign Intelligence** is the local, bit-for-bit verifiable extension of the **individual**; **Interplane** is the open, verifiable **interconnection** between sovereign individuals — never a centralized collective.
-- **No two Sovereign Intelligent Agents are alike:** Because every Sovereign Intelligent Agent extends a unique human, no two are the same. **That is why Omega Helix exists** — your own DNA, from your own scratch. Everyone trains their own agent (`OLLMSP01` specialist strands, `spclip` DNA editing, local Studio) from the scratch they choose — shaped by who they are, what they need, and who they want to be.
-- **Absolute individual autonomy:** Complete individual choice over morals, values, and how your agent thinks. Zero outside authority, platform, or third party can ever override or decide that for an individual human.
-- **Human computing heritage:** Sovereign Intelligence honors the decade-by-decade craft from von Neumann and bare machine code through the pioneers of Unix, C, and compilers — keeping humans firmly at the center of computing culture, never relegated to spectators of black-box services.
-
----
-
-## Architecture at a Glance
-
-Sovereign Intelligence 1.0 is grown deterministically from a **408-byte hand-written seed** (`seed0 -> hex1 -> asm2 -> om4 -> omc`). Every forward component compiles with unified pinned `seed/out/omc` (`85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134`), runs offline with zero telemetry, and ships reproducible verification gates rather than marketing claims.
-
-```text
-  408-byte seed0.hex ──► hex1 ──► asm2 ──► om4 ──► seed/out/omc (2x bit-identical fixpoint)
-                                                        │
-      ┌─────────────────────┬───────────────────────────┼──────────────────────────┐
-      ▼                     ▼                           ▼                          ▼
-  Core Language       FFI & Serving               GPU & Evolution            Bare-Metal OS
-  ─────────────       ─────────────               ───────────────            ─────────────
-  • OM-1.0 & Omega NG • ABI v2 (omega2_*)         • Pure-Omega SM121 SASS    • Aienux SPARK.EFI
-  • RM2 contracts     • C/C++/Rust/Zig/Py/Go      • Zero-CUDA Blackwell QMD  • target a64efi PE32+
-  • RM4 runtime pools • FR-7 shlib.om + dlvsym    • Helix BFT / MonkCheck    • 20-core SMP + SMMUv3
-  • RM6 modlink DAG   • om-route (OpenAI+Claude)  • OLLMSP01 DNA + spclip    • RO NVMe + RTL8127
-```
-
-- **Pure Omega forward path:** Zero C/Python on forward production paths, zero third-party GPU toolkits, zero analytics or phone-home traffic.
-- **Zero signing-fee gatekeepers:** macOS installs via Homebrew or SHA-256-verified Terminal quarantine-clear + ad-hoc `codesign`; Windows runs static `x86linux` ELF inside WSL 2 (or the in-browser zero-JS online compiler).
-
-> **Release status (honest):** **Big-Bang 1.0 HOLD.** [`MANIFEST-1.0.tsv`](MANIFEST-1.0.tsv) remains held (`REFUSED 1.0-HOLD`) until all 10 repositories carry matching 40-hex commit SHAs, unified `omc` SHA-256 pins, zero unwaived blockers, and the attended physical DGX Spark boot ceremony (`DRA-938`) is recorded under `evidence/`. See [`evidence/RECEIPTS-1.0.md`](evidence/RECEIPTS-1.0.md) for the exact pinned receipts and open hardware blockers.
-
----
-
-## Omega 1.0 Milestone Readiness Matrix (RM1–RM11 & Platform Layers)
-
-Every row carries an explicit, honest evidence class (`HOST_VERIFIED`, `EXERCISED_EMULATED`, `HOST_THERMAL_LIVE`, `PHYSICAL_SILICON=NOT_RUN`, `BLOCKED_OPERATOR`). Host and QEMU passes are **never** reported as physical silicon qualification.
-
-| Milestone / Layer | Specification / Proof | Evidence Class | Status & Honest Scope |
-|---|---|---|---|
-| **RM1** Ground truth & gate coverage | `omega-mv/seed/qualification/om2/` | `HOST_VERIFIED` / `BLOCKED_OPERATOR` | OM-2 spec, fixtures, mutants & `#775` closed on host; wiring new gates into `tests/gates/` requires Spark operator run. |
-| **RM2** Executable contracts | [`docs/OM-1.0-PROFILE.md`](docs/OM-1.0-PROFILE.md) | `HOST_VERIFIED` | Native `requires` (trap `9`), `ensures` & `invariant` (trap `10`), `om2 release` erasure, constant-true proofs, error `30`. |
-| **RM3** Measured efficiency | `omega-mv/seed/ng/rm3_bench/` | `HOST_VERIFIED` / `PHYSICAL_SILICON=NOT_RUN` | Paired 11-kernel X925 baseline: `ng` beats `omc` `1.094x` (`chacha` `2.54x` faster); exclusive GB10 silicon timing window pending. |
-| **RM4** Memory model (Runtime pools) | [`docs/OM-1.0-PROFILE.md`](docs/OM-1.0-PROFILE.md) | `HOST_VERIFIED` | Decision 24 kept (no `free`); explicit `global T *`, `enlarge`, `len` with checked bounds and overflow refusal. |
-| **RM5** Strings & text | `omega-mv/seed/text/` | `HOST_VERIFIED` | Pure-Omega compare, search, split, decimal/hex integer parse/format, and strict UTF-8 validation. |
-| **RM6** Modules & separate compilation | `omega-mv/seed/modules/rm6/` | `HOST_VERIFIED` | Digest-addressed module linker (`gate_rm6` 12/12 tests, 7/7 controls, bit-identical to single-unit builds). |
-| **RM7** `omega-bridge` ABI v2 FFI | [`docs/ABI-V2-SPEC.md`](docs/ABI-V2-SPEC.md) | `HOST_VERIFIED` | All 6 host languages (C, C++, Rust `#![forbid(unsafe_code)]`, Zig, Python, Go) + C-BTI; statuses `0`, `1..14`, `32`, live `SIGUSR1` `33`; FR-7 `shlib.om` `ET_DYN` + `OMEGA_ABI_2.0` `dlvsym`. |
-| **RM8** Diagnostics & error codes | `omega-mv/seed/omc/gate_omc_1_0/` | `HOST_VERIFIED` | Complete code registry (`1..30`), `sitecov` `555/553`, structured `OMC_DIAG=1`, `sendfd`/`recvfd`, `x86linux` `execpure`. |
-| **RM9** Targets | `omega-mv/seed/ng/multi_target/` | `HOST_VERIFIED` / `EXERCISED_EMULATED` / `PHYSICAL_SILICON=NOT_RUN` | Linux AArch64 / Wasm / SPIR-V / StableHLO / macOS M2+Metal `HOST_VERIFIED`; x86-64 `EXERCISED_EMULATED` (`qemu-x86_64`); `target a64efi` 35/35 QEMU/EDK2; external GPUs & physical GB10 chip gate `PHYSICAL_SILICON=NOT_RUN`. |
-| **RM10** Compiler trust & DDC | [`docs/DDC-INDEPENDENCE.md`](docs/DDC-INDEPENDENCE.md) | `HOST_VERIFIED` | 3-path Diverse Double Compilation (`om4`/`ng_a64`/`ng_opt_split`) converges bit-identically on `85b84c6d...` + live Trusting-Trust trojan caught; `#669` 15/15 branch displacement boundaries PASS. |
-| **RM11** Stability guarantee | [`docs/OM-1.0-PROFILE.md`](docs/OM-1.0-PROFILE.md) | `HOST_VERIFIED` | Frozen `OM-1.0` profile with explicit C1/C2/C3/C4 compatibility promise and 52-check automated conformance gate (`omc` `85b84c6d...`). |
-| **Local Serving & Thermal Admission** | `omega-mv/apps/om-route/`, `apps/omega-wattd/` | `HOST_THERMAL_LIVE` | Dual OpenAI + Anthropic router (`10/6/6`) and read-only `omega-wattd` (`13/13` + `WattCBF.lean` 0 sorry) on live DGX Spark thermal zones. |
-| **Bare-Metal Aienux (`SPARK.EFI`)** | [`docs/aienux_boot_audit.md`](docs/aienux_boot_audit.md), [`PHYSICAL-BOOT-RUNBOOK.md`](PHYSICAL-BOOT-RUNBOOK.md) | `EXERCISED_EMULATED` / `PHYSICAL_SILICON=NOT_RUN` | 20-core QEMU/EDK2 E2E (`SMP_ONLINE 20/20`, SMMUv3, RO NVMe+GPT+ext4+`OMFWBND1` SHA-256) PASS + `ollm_a64efi` fixed (`OMEGA-TRAIN-UNITS` 81/81); physical Spark cold-boot (`DRA-938`) awaits attended console ceremony. |
-
----
-
-## Standalone Community Repositories
-
-Mapped declaratively in [`STANDALONE-REPOS.tsv`](STANDALONE-REPOS.tsv) with SHA-256 provenance (`UPSTREAM_PIN.tsv`) and the 60-Second Omega Rosetta Card:
-
-| Repository | Canonical `omega-mv` Source | Layout Mode | Entry Point | Purpose |
-|---|---|---|---|---|
-| `omega-gpu-driver` | `gpu/driver` | `pure-om` | `gpu/driver/ogd.om` | Zero-CUDA pure-Omega Blackwell GB10/GB20B GSP and compute channel driver |
-| `omega-sm121-sass` | `om/gpu`, `seed/sm121` | `pure-om` | `om/gpu/bw_qmd.om` | Pure-Omega SM121 Blackwell SASS codegen, QMD packer, register allocator, and scheduler |
-| `omega-ng-egraph` | `seed/ng` | `pure-om` | `seed/ng/src/main.om` | Pure-Omega NG compiler, Omega-IR equality-saturation e-graph optimizer, and EGP3 checker |
-| `omega-wattd` | `apps/omega-wattd` | `pure-om-optional` | `apps/omega-wattd/wattd_main.om` | Pure-Omega thermal and power control barrier daemon (`WattCBF`) for DGX Spark |
-| `rtl8127-omega` | `aienux/net/rtl8127` | `pure-om` | `aienux/net/rtl8127/om/rtl8127/rtl8127.om` | Pure-Omega bare-metal Realtek RTL8127 10GbE NIC driver and OMTK wire transport |
-| `tensorfold-omega` | `bridge/omega-bridge/src` | `zig-abi-v2-optional` | `bridge/omega-bridge/src/native.om` | Optional Zig ABI v2 (`omega2_*`) plugin layout bridging pure-Omega kernels into TensorFold |
-
-For sharing and exchanging custom `OLLMSP01` Helix specialist strands between sovereign individuals, see the **Interplane Helix Chain Hub** (`https://interplane.io/omega/helix/#chain-hub`).
-
----
-
-## Quickstart by Platform
-
-Never pipe remote scripts directly into a shell. Always verify `SHA256SUMS.txt` fail-closed before installing or executing any binary.
-
-### 1. Linux AArch64 & DGX Spark GB10 (Primary)
-```sh
-# Verify this umbrella repository's SHA-256 manifest fail-closed
-sha256sum -c SHA256SUMS-1.0.txt
-
-# Preview topology, installed tools & next-step plan (or --json for AI agents)
-sh install-si-1.0.sh --profile full --dry-run
-
-# Verify the shipped launch-kit bundle fail-closed
-sh install-si-1.0.sh --verify-bundle ./launch-kit
-```
-
-### 2. Linux x86_64
-```sh
-sh install-si-1.0.sh --profile core --dry-run
-sh install-si-1.0.sh --verify-bundle ./launch-kit --install --prefix "$HOME/.local"
-```
-
-### 3. macOS Apple Silicon (`arm64`)
-Lead with Homebrew (zero notarization gatekeeping):
-```sh
-brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git
-brew install drakestapleton/omega/omc
-```
-Then install **Omega Helix** to train your own custom `OLLMSP01` DNA model strands:
-```sh
-git clone https://interplane.io/drakestapleton/omega-helix.git && cd omega-helix
-sh install.sh
-omega-helix          # Studio web UI (http://127.0.0.1:18420)
-omega-helix agent    # Machine-readable JSON cookbook for AI agents
-```
-
-### 4. Windows 10/11 (WSL 2 + Online Compiler)
-No native Windows `.exe` is shipped. Inside **WSL 2** (`x86_64`), verify the static `x86linux` `omc` archive from `https://interplane.io/omega/#downloads` with `sha256sum -c`, then clone and install `omega-helix` inside WSL 2. For zero-install browser compilation under Omega's kernel sandbox (`execpure`), use `https://interplane.io/omega/compile/`.
+- **Individual, never collective:** A Sovereign Intelligent Agent is a verifiable, bit-for-bit, locally controlled tool owned by one human, extending that individual's mind the way a home, car, or workshop does.
+- **Individual consciousness, open interconnection:** AienOS and Sovereign Intelligence serve the individual on local hardware. Interplane (`https://interplane.io`) is the open, verifiable interconnection between sovereign individuals, never a centralized collective.
+- **Your own DNA from your own scratch:** Omega Helix and editable `spclip` let you train your own specialist `OLLMSP01` strands with your own values and zero outside override.
+- **Human computing heritage:** Built in the craft tradition from von Neumann and bare machine code through Unix, compilers, and formal proof, keeping humans at the center of computing.
 
 ---
 
 ## Repository Map
 
-- [`evidence/RECEIPTS-1.0.md`](evidence/RECEIPTS-1.0.md) — Master cryptographically-pinned receipt index & honest open hardware blockers
-- [`MANIFEST-1.0.tsv`](MANIFEST-1.0.tsv) & [`STANDALONE-REPOS.tsv`](STANDALONE-REPOS.tsv) — Machine-checked 10-repo readiness ledger & standalone sync map
-- [`install-si-1.0.sh`](install-si-1.0.sh) — Cross-platform POSIX installer & fail-closed bundle verifier
-- [`PHYSICAL-BOOT-RUNBOOK.md`](PHYSICAL-BOOT-RUNBOOK.md) — Operator console-only physical DGX Spark boot checklist (`DRA-938`)
-- [`docs/OM-1.0-PROFILE.md`](docs/OM-1.0-PROFILE.md) — Frozen `OM-1.0` profile & C1/C2/C3/C4 compatibility promise
-- [`docs/ABI-V2-SPEC.md`](docs/ABI-V2-SPEC.md) — Normative RM7 `omega2_*` ABI v2 + FR-7 `dlopen`/`dlvsym` contract
-- [`docs/DDC-INDEPENDENCE.md`](docs/DDC-INDEPENDENCE.md) — RM10 3-path Diverse Double Compilation & `#669` branch displacement report
-- [`docs/aienux_boot_audit.md`](docs/aienux_boot_audit.md) — QEMU/EDK2 `target a64efi` & `SPARK.EFI` audit
-- [`launch-kit/LAUNCH-KIT.md`](launch-kit/LAUNCH-KIT.md), [`launch-kit/llms.txt`](launch-kit/llms.txt), [`launch-kit/orca-automations.tsv`](launch-kit/orca-automations.tsv) — Verified 6-asset `< 1 MB` media kit, AIO manifest & compliant human-in-the-loop Orca workflows
+- [`MANIFEST-2.0.tsv`](MANIFEST-2.0.tsv): Machine-verified 7-repo Sovereign Intelligence 2.0 release manifest (`STAMP 2.0-READY`)
+- [`evidence/RECEIPTS-2.0.md`](evidence/RECEIPTS-2.0.md): Master cryptographically pinned SI 2.0 receipt index and honest hardware boundaries
+- [`install-si-2.0.sh`](install-si-2.0.sh): Cross-platform POSIX installer and fail-closed bundle verifier (valid `--json` on success and failure)
+- [`SHA256SUMS-2.0.txt`](SHA256SUMS-2.0.txt): SHA-256 verification manifest for all SI 2.0 release files
+- [`launch-kit/LAUNCH-KIT-2.0.md`](launch-kit/LAUNCH-KIT-2.0.md) & [`launch-kit/llms.txt`](launch-kit/llms.txt): SI 2.0 launch playbook, AIO manifest, and verified `< 1 MB` banners
+- [`PHYSICAL-BOOT-RUNBOOK.md`](PHYSICAL-BOOT-RUNBOOK.md): Console-only physical DGX Spark cold-boot checklist (`DRA-938`)
+- [`docs/OM-1.0-PROFILE.md`](docs/OM-1.0-PROFILE.md), [`docs/ABI-V2-SPEC.md`](docs/ABI-V2-SPEC.md), [`docs/DDC-INDEPENDENCE.md`](docs/DDC-INDEPENDENCE.md): Language profile, 6-language ABI v2 contract, and 3-path Diverse Double Compilation specs
+- Live project pages: `https://www.aienos.com/si-2/` and `https://interplane.io/si-2/`
