@@ -8,7 +8,7 @@
 
 [aienos.com](https://www.aienos.com) · [drakestapleton.com](https://www.drakestapleton.com) · [aien@aienos.com](mailto:aien@aienos.com)
 
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[License: MIT](LICENSE)
 
 </div>
 
@@ -89,7 +89,7 @@ Start with AIENOS issues labelled [`help wanted`](https://github.com/aien-dev/ai
 
 ## License and values
 
-Code across the AIEN repositories is licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later); see each repository's LICENSE. The exception is interplane: Apache-2.0 for the protocol, schemas, fixtures and reference SDKs, with its adapters licensed to match their host projects ([licensing ADR](https://github.com/aien-dev/interplane/blob/main/docs/adr/0002-licensing.md)). aien-protocols also uses the Community Specification License 1.0 for its specifications. Project values live in the nonbinding [COVENANT.md](COVENANT.md): keep foundational advances open. The covenant grants and restricts no legal rights; LICENSE governs. Governance text for agents working in these repositories: [CONSTITUTION.md](CONSTITUTION.md) and [AGENT_CODE_OF_CONDUCT.md](AGENT_CODE_OF_CONDUCT.md).
+First-party software and accompanying documentation across the AIEN repositories are licensed under the MIT License; see each repository's LICENSE. Historical/non-software items and separate specifications retain their stated terms, including interplane's protocol ADR ([licensing ADR](https://github.com/aien-dev/interplane/blob/main/docs/adr/0002-licensing.md)) and Community Specification License 1.0 for aien-protocols specifications. Project values live in the nonbinding [COVENANT.md](COVENANT.md): keep foundational advances open. The covenant grants and restricts no legal rights; LICENSE governs. Governance text for agents working in these repositories: [CONSTITUTION.md](CONSTITUTION.md) and [AGENT_CODE_OF_CONDUCT.md](AGENT_CODE_OF_CONDUCT.md).
 
 ## Copyright
 

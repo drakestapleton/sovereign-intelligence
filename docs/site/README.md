@@ -17,4 +17,4 @@ The old Rust site builder, content and assets are in this repository's history u
 
 ## License
 
-The redirect stubs are released under the GNU Affero General Public License v3.0 or later (see [LICENSE](LICENSE)). The content now on aienos.com is published under that site's licensing statement: https://www.aienos.com/licensing/.
+The redirect stubs are released under the MIT License (see [LICENSE](LICENSE)). The content now on aienos.com is published under that site's licensing statement: https://www.aienos.com/licensing/.

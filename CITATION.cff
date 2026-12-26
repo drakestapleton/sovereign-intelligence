@@ -6,7 +6,7 @@ authors:
   - family-names: Stapleton
     given-names: Drake
     orcid: "https://orcid.org/0009-0002-6890-7111"
-license: Apache-2.0
+license: MIT
 url: "https://www.aienos.com/"
 keywords:
   - cuda

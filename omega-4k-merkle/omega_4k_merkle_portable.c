@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0
+/* SPDX-License-Identifier: MIT
  * omega_4k_merkle_portable.c — Single-file native Windows (PE32+ x86_64) & macOS Apple Silicon (arm64 Mach-O)
  * companion matching omega_4k_merkle.om byte-for-byte on FIPS 180-4 SHA-256 + Merkle Root + Closed-GOP vault.
  */

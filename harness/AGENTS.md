@@ -26,7 +26,7 @@ Eight skills live under `skills/<name>/SKILL.md` in the Agent Skills layout (fro
 prints), one per trap and error code plus the common mistakes. `examples/gate.sh OMC` checks the
 pinned compiler hash and reruns every program in `examples/` and `skills/*/examples/`; run it after
 any change to an example or a language rule. `skills/omega-encoding/examples/` holds two more
-runnable programs. `LICENSE` is Apache 2.0.
+runnable programs. `LICENSE` is MIT.
 
 `coder/` is harness configuration for an Omega-only `omp` session: a TypeScript `omp` extension that
 allows `.om` writes only and runs the pinned `omc` after each one, the builder of its context pack

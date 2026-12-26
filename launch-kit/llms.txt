@@ -27,4 +27,4 @@
 - Umbrella Repository: https://interplane.io/drakestapleton/sovereign-intelligence
 - Core Language Repository: https://interplane.io/drakestapleton/omega-mv
 - Online Compiler Sandbox: https://interplane.io/omega/compile/
-- License: Apache-2.0 WITH LLVM-exception (zero telemetry, zero login, nothing for sale)
+- License: MIT License (first-party software and accompanying documentation; zero telemetry, zero login, nothing for sale)
