@@ -21,10 +21,10 @@ The `subsystem` column of `STACK.tsv` groups the projects. Of the directories be
 | `os/` | kernel, machine realization, device adapters, supervision | aienux, physics-mv, spark-adapters, spark-supervisor, spark-debugger |
 | `runtime/` | inference and agent runtime | aien, aien-sovereign-core-mv, aien-sovereign-core, aegis-runtime-mv, openclaw-rs, cortex-rs, spark-dream, aien-rig |
 | `train/` | training | aien-train |
-| `protocol/` | wire protocols and specifications | aien-protocols-mv, interplane-mv, spark-rsi |
+| `protocol/` | wire protocols and specifications | aien-protocols-mv, protocol-mv, spark-rsi |
 | `agents/` | coordination, ledgers, agent networks | synapse, crumb-spec, spark-crumbs, spark-hive, mobhub, open-humanity, rad-id-sync, harvester, spark-inquisitor, spark-rsi-mv |
 | `evidence/` | receipts and benchmarks | aien-receipts, benchmarks-mv, aien-harness |
-| `docs/` | architecture, websites, profile | aien-architecture-mv, aienos.com, interplane.io, .github, aienix |
+| `docs/` | architecture, websites, profile | aien-architecture-mv, aienos.com, forge-site, .github, aienix |
 
 ## Copies kept for the gate
 

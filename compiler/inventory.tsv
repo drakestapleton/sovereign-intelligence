@@ -34,8 +34,8 @@ harvester	rad:zVPJPCdCgWVrw97UKxEBzMU3sCDY	Source repository; see its README.
 hive-not-swarm	rad:z3vAshKTvZpS5xnsPZHjiHobz4U2p	Source repository; see its README.
 hive-view	rad:zimVqDToqH8NL2YvgM8fQBQrvgHa	Source repository; see its README.
 homebrew-omega	rad:z3KB1AovUygMJkSf56hW7HXWnxeD7	My Homebrew tap for `omc`, the Omega compiler.
-interplane-mv	rad:zNhNbqYvgSBEHBq9vvE8xpbcBzGa	INTERPLANE: open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.
-interplane.io	rad:z399yKvnXcBQNkKoq86iBDgTvQ5QV	Source of interplane.io: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.
+protocol-mv	rad:zNhNbqYvgSBEHBq9vvE8xpbcBzGa	Model-runtime protocol: open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.
+forge-site	rad:z399yKvnXcBQNkKoq86iBDgTvQ5QV	Source of the retired forge site: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.
 mobhub	rad:z3Konv8McLhn67ZBUiCE4bFR5r9tC	Source repository; see its README.
 omega-blas	rad:z47VdC9EFsF4dFyH1QJ1C2JNJK4JS	aien-dev/omega-blas (Radicle canonical mirror during the GitHub hold)
 omega-bridge	rad:z3Hr9ZaiKHwwuNzPK5M8c7uw6pj7y	Omega-first language interoperability: checked conversion backends and native language bindings

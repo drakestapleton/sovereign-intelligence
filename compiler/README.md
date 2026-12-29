@@ -106,12 +106,12 @@ The table's commands were read from each project's Radicle source documentation 
 | GPU toolchain | CUDApp `README.md` build section and `AGENTS.md` host/GPU commands: `make`, `make test`, `make doctor`; hardware recipe `make hello-gpu`, `make hello-gpu-control`, `make zero-cuda-gate` |
 | Runtime | aien-sovereign-core-mv `README.md`, “Build and test”: `scripts/repro-build.sh -p aien-cli` and `cargo test --workspace -- --test-threads=1` |
 | Own model tools | aien-train `README.md`, CPU reproduction, and `tests/omegallm/build.sh`: pinned CPU compiler, `sh tests/omegallm/build.sh`, then `ollm adamck`; `OUT` keeps its artifact in this clone |
-| Forge/site | interplane-forge `README.md`: `./run.sh build`, `bash server/tests/counts.sh` (requires its documented base and compiler); interplane.io `README.md`, “Build”: its pinned `scripts/build-native.sh`, `site build`, `site verify` |
+| Forge/site | omega-forge `README.md`: `./run.sh build`, `bash server/tests/counts.sh` (requires its documented base and compiler); the forge-site `README.md`, “Build”: its pinned `scripts/build-native.sh`, `site build`, `site verify` |
 | App | Hop `README.md` and `Omega/README.md`: `sh Omega/tests/check-mac.sh`, macOS arm64 only |
 
 The train and site rows retrieve their own documented historical compiler pins from the fetched omega-mv Git history, never repin them to the newest compiler. Runtime and CUDApp commands still use their documented Rust/C build dependencies; this orchestrator does not claim those layers are all Omega. The fetched projects' own compiler/referee provenance is unchanged.
 
-No layer lacks a documented command in that source snapshot. The current SI inventory does not include `interplane-forge` or `hop`. Forge reports `NOT_RUN not in repos.tsv`; Hop reports its platform requirement first, `NOT_RUN macOS only`, with no manifest commit. This change intentionally adds neither project to the inventory.
+No layer lacks a documented command in that source snapshot. The current SI inventory does not include `omega-forge` or `hop`. Forge reports `NOT_RUN not in repos.tsv`; Hop reports its platform requirement first, `NOT_RUN macOS only`, with no manifest commit. This change intentionally adds neither project to the inventory.
 
 For a shared host, `SI_REBUILD_WRAP` (or standalone `wrap=WORDS`) prefixes **each row separately**, so each heavy command can acquire one CPU-pool ticket. Words split at spaces, so use paths without spaces. Example, with the operator's chosen lock and cores:
 

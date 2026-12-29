@@ -71,7 +71,7 @@ When compiling the standalone CPU UEFI boot-to-LLM unit `ollm_a64efi` listed in 
 Per `docs/baremetal/SPARK-LIVE-BOOT.md` and standing UEFI/SPI safety rules (only Drake may execute UEFI/NVRAM steps directly at the physical Spark console):
 
 1. **Resolve open pre-ceremony software gates:**
-   - Land and verify all 1.0 swarm lanes (`ng-wiring`, `infix-front`, `rust-bridge`, `gpu-tma-codegen`, `multi-gpu-targets`, `si-umbrella`) on Interplane `main`.
+   - Land and verify all 1.0 swarm lanes (`ng-wiring`, `infix-front`, `rust-bridge`, `gpu-tma-codegen`, `multi-gpu-targets`, `si-umbrella`) on Forge `main`.
    - Fix `train/omega-llm/native/cli.om` `fn cmdtrainfc` `error 12` so `ollm_a64efi` also builds and passes QEMU/EDK2 boot-to-LLM parity.
 2. **Build `SPARK.EFI` and offline `OMFWBND1` firmware bundle (on Spark, local `0700` path only — zero firmware bytes in git):**
    - Run `sh aienux/spark/build_spark_efi.sh build/spark/SPARK.EFI` and record its SHA-256.

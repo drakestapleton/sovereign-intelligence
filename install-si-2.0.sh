@@ -19,8 +19,8 @@ JSON_OUT=0
 BUNDLE_DIR=""
 PREFIX="${HOME:-/tmp}/.local"
 PROFILE="core"
-REPO_BASE="${SI_REPO_BASE:-https://interplane.io/drakestapleton}"
-OMEGA_WEB_BASE="${SI_OMEGA_BASE:-https://interplane.io/omega}"
+REPO_BASE="${SI_REPO_BASE:-https://github.com/drakestapleton}"
+OMEGA_WEB_BASE="${SI_OMEGA_BASE:-https://omegese.com}"
 
 # Pre-scan for --json so argument and validation errors also emit valid JSON.
 for _arg in "$@"; do
@@ -394,15 +394,15 @@ print_topology_guidance() {
             ;;
         macos-arm64)
             printf 'RUNTIME=pure-omega-a64macos-macho\n'
-            printf 'INSTALL_PATH=homebrew-or-verified-terminal-codesign\n'
-            printf 'HOMEBREW_CMD=brew tap drakestapleton/omega %s/homebrew-omega.git && brew install drakestapleton/omega/omc\n' "$REPO_BASE"
+            printf 'INSTALL_PATH=verified-terminal-codesign\n'
+            printf 'OMC_RELEASES=%s/omega-compiler/releases/latest\n' "$REPO_BASE"
             printf 'MACOS_POST_VERIFY=xattr -d com.apple.quarantine <bin> && codesign -s - -f <bin> (run ONLY after archive and binary SHA-256 pass)\n'
             printf 'NOTES=Apple Silicon macOS Mach-O build; zero notarization fees; avoid raw browser archive launches\n'
             ;;
         wsl2-x86_64)
             printf 'RUNTIME=pure-omega-wsl2-x86linux-elf\n'
             printf 'INSTALL_PATH=wsl2-static-x86linux-plus-online-compiler\n'
-            printf 'ONLINE_COMPILER=%s/compile/\n' "$OMEGA_WEB_BASE"
+            printf 'ONLINE_COMPILER=%s/\n' "$OMEGA_WEB_BASE"
             printf 'NOTES=Windows 10/11 via WSL 2 static x86linux ELF verified with sha256sum -c; no native Windows .exe is shipped\n'
             ;;
     esac
@@ -418,7 +418,7 @@ HELIX_PATH=$(find_bin_path omega-helix || true)
 OMC_INSTALL_CMD=""
 case "$TOPOLOGY" in
     macos-arm64)
-        OMC_INSTALL_CMD="brew tap drakestapleton/omega ${REPO_BASE}/homebrew-omega.git && brew install drakestapleton/omega/omc"
+        OMC_INSTALL_CMD="Download omc for macOS arm64 from ${REPO_BASE}/omega-compiler/releases/latest and check SHA256SUMS.txt"
         ;;
     *)
         OMC_INSTALL_CMD="See ${OMEGA_WEB_BASE}/#downloads for SHA-256 verified static omc archive (or build from omega-mv seed/omega-from-seed.sh)"

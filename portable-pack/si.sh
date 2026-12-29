@@ -8,12 +8,7 @@ main() (
         exit 2
     fi
     [ "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = 'NVIDIA GB10' ] || { echo 'This preview requires one NVIDIA GB10.' >&2; exit 2; }
-    tmp=$(mktemp -d)
-    trap 'rm -rf -- "$tmp"' EXIT
-    cd "$tmp"
-    curl --proto '=https' --proto-redir '=https' -fLsS --retry 3 'https://interplane.io/drakestapleton/sovereign-intelligence/releases/download/gb10-preview-20261118.1/sovereign-intelligence-gb10.tar.gz' -o pack.tar.gz
-    printf '%s  pack.tar.gz\n' 'daf88ced333426a82f8fb2ebfb73a30c08a7199651c95fbbc58cb0fd1c1514b3' | sha256sum -c -
-    tar -xzf pack.tar.gz
-    sh sovereign-intelligence/install
+    echo 'The 2026-11-18 preview pack is no longer hosted. Use install-si-2.0.sh from https://github.com/drakestapleton/sovereign-intelligence instead.' >&2
+    exit 1
 )
 main "$@"

@@ -37,8 +37,8 @@ harvester	rad:zVPJPCdCgWVrw97UKxEBzMU3sCDY	89a61a41b1de42130c08b193e777a00b3ac9c
 hive-not-swarm	rad:z3vAshKTvZpS5xnsPZHjiHobz4U2p	bc6d30e5a1beb531fc5650bd82f101babb807364	rest	Source repository; see its README.
 hive-view	rad:zimVqDToqH8NL2YvgM8fQBQrvgHa	c9d2d6849f7bf37e864cea63bd8d69ed2faf9ae1	rest	Source repository; see its README.
 homebrew-omega	rad:z3KB1AovUygMJkSf56hW7HXWnxeD7	9fcb1c65ce7cf20bb3d7c5e497aed661a22c82a9	rest	My Homebrew tap for `omc`, the Omega compiler.
-interplane-mv	rad:zNhNbqYvgSBEHBq9vvE8xpbcBzGa	84cbc8635c0a344295a2de0377ba1946658502de	rest	INTERPLANE: open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.
-interplane.io	rad:z399yKvnXcBQNkKoq86iBDgTvQ5QV	656178931140befb1e376e5f19e20bd0b08ae6bf	rest	Source of interplane.io: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.
+protocol-mv	rad:zNhNbqYvgSBEHBq9vvE8xpbcBzGa	84cbc8635c0a344295a2de0377ba1946658502de	rest	Model-runtime protocol: open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.
+forge-site	rad:z399yKvnXcBQNkKoq86iBDgTvQ5QV	656178931140befb1e376e5f19e20bd0b08ae6bf	rest	Source of the retired forge site: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.
 mobhub	rad:z3Konv8McLhn67ZBUiCE4bFR5r9tC	ae23cc7f34f6badfd81d19e27a103bedb80c6876	rest	Source repository; see its README.
 omega-blas	rad:z47VdC9EFsF4dFyH1QJ1C2JNJK4JS	3031828a0f9a3f4e122874815aea5f249b0de2e0	rest	aien-dev/omega-blas (Radicle canonical mirror during the GitHub hold)
 omega-bridge	rad:z3Hr9ZaiKHwwuNzPK5M8c7uw6pj7y	835ced6170f234b870cfeb39352c963bee0f851b	rest	Omega-first language interoperability: checked conversion backends and native language bindings
