@@ -54,6 +54,14 @@ Every claim below separates **what is verified today** from **what has not run o
 
 ---
 
+## Install the Kit on a DGX Spark (v2.0.1)
+
+The [v2.0.1 release](https://github.com/drakestapleton/sovereign-intelligence/releases/tag/v2.0.1) is the first one you can install. It holds 15 ready-built AArch64 programs, the installer, and one tool that checks, reports on and removes the kit. It needs no root, does not use the GPU, and stays in one folder.
+
+Follow the [tester guide](kit-2.0/TESTER-GUIDE.md), then send me the report it writes. The programs come from the December 10 commits in [`MANIFEST-2.0.tsv`](MANIFEST-2.0.tsv), and [`kit-2.0/build-kit.sh`](kit-2.0/build-kit.sh) rebuilds them byte for byte.
+
+---
+
 ## Verify It Yourself Today (Offline, 60 Seconds)
 
 Never pipe remote scripts into a shell. Always verify SHA-256 digests fail-closed first.
@@ -69,9 +77,12 @@ sh install-si-2.0.sh --profile full --dry-run --json
 ```sh
 git clone https://github.com/drakestapleton/omega-mv.git
 cd omega-mv
+git checkout 45b2825ccaa9f10cd318af8d9564adedaea5e2a8
 sha256sum -c seed/out/omc.sha256
 sh seed/omega-from-seed.sh
 ```
+
+The checkout matters: `main` in `omega-mv` has moved on to a newer compiler with a different hash. The last command needs AArch64 Linux, such as a DGX Spark.
 
 ### 3. macOS Apple Silicon (`arm64`)
 Zero Apple signing or notarization fees:
@@ -116,6 +127,7 @@ I keep unrun physical hardware checks clearly labeled so nothing is overstated:
 - [`MANIFEST-2.0.tsv`](MANIFEST-2.0.tsv): Machine-verified 7-repo Sovereign Intelligence 2.0 release manifest (`STAMP 2.0-READY`)
 - [`evidence/RECEIPTS-2.0.md`](evidence/RECEIPTS-2.0.md): Master cryptographically pinned SI 2.0 receipt index and honest hardware boundaries
 - [`install-si-2.0.sh`](install-si-2.0.sh): Cross-platform POSIX installer and fail-closed bundle verifier (valid `--json` on success and failure)
+- [`kit-2.0/`](kit-2.0/): The installable DGX Spark kit (v2.0.1): tester guide, build script, program hashes, `si2-doctor` source and tests
 - [`SHA256SUMS-2.0.txt`](SHA256SUMS-2.0.txt): SHA-256 verification manifest for all SI 2.0 release files
 - [`launch-kit/LAUNCH-KIT-2.0.md`](launch-kit/LAUNCH-KIT-2.0.md) & [`launch-kit/llms.txt`](launch-kit/llms.txt): SI 2.0 launch playbook, AIO manifest, and verified `< 1 MB` banners
 - [`PHYSICAL-BOOT-RUNBOOK.md`](PHYSICAL-BOOT-RUNBOOK.md): Console-only physical DGX Spark cold-boot checklist (`DRA-938`)

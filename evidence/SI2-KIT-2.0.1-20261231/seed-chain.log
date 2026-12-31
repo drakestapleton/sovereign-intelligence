@@ -1,0 +1,19 @@
+PASS seed0 408 bytes, rebuilds itself
+PASS hex1 776 bytes, born from seed0
+PASS asm2 2464 bytes, born from hex1
+PASS om4 om4.bin 16200 bytes
+PASS diagnostic source identity and generated strings
+PASS omc fixpoint 6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173
+PASS generated compiler size record
+SIZE_RECORD PASS cases=8
+PASS fwd exit 0
+PASS fwd runs, exit 7
+PASS mut exit 0
+PASS mut runs, exit 0
+PASS cycle exit 9
+PASS assign exit 7
+RC=0
+
+real	0m4.354s
+user	0m4.157s
+sys	0m0.235s

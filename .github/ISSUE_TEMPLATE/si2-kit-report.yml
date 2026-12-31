@@ -1,0 +1,44 @@
+name: SI 2.0 kit report
+description: You installed the SI 2.0 kit on a DGX Spark and have a report to share
+title: "SI 2.0 kit report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. The steps are in the [tester guide](https://github.com/drakestapleton/sovereign-intelligence/blob/main/kit-2.0/TESTER-GUIDE.md).
+        This page is public, so check the report for anything private before you post it.
+  - type: input
+    id: device
+    attributes:
+      label: Computer
+      description: The computer you used, in your own words
+      placeholder: DGX Spark Founders Edition, or an ASUS Ascent GX10
+    validations:
+      required: true
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - Everything passed, uninstall included
+        - Installed, and some checks failed
+        - The install stopped
+        - The download or its check stopped
+        - The uninstall left something behind
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste the whole si2-report.txt here, or what the terminal showed if you have no report
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything unusual
+      description: A step that was unclear, slow or surprising
+    validations:
+      required: false

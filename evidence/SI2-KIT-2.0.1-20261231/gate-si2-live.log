@@ -1,0 +1,8 @@
+=== OMEGA SI 2.0 LIVE INTEGRATION VERIFICATION GATE ===
+PASS T1_live_thermals_wattcbf_phys_solver hw_writes=0 tmax_mc=48000
+PASS T2_omega_metabd_wx_0500_proof7 fab_ver=3
+PASS T3_loopback_call1_spec_otkj_slab_memo y=1008
+PASS T4_loopback_call2_memo_hit_and_call3_ood_rewind hit_recmp=0 ood_y=3335
+PASS T5_five_negative_controls_refused forged_sig=19 unknown=14 wc=12 overtemp=13 rwx=2 tamper=13
+PASS T6_cli_and_live_omc_source_mutants killed=3
+GATE_SI2_LIVE PASS checks=6 neg_controls=6 killed_mutants=3
