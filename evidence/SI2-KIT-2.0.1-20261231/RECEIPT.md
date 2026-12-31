@@ -18,4 +18,6 @@
 
 ## On a physical DGX Spark
 
-NOT_RUN. No GPU work was run anywhere.
+**Evidence class: QUALIFIED_HOST.** On 2026-12-31 the kit was built from the pinned commits, installed, checked and removed on one DGX Spark, the maintainer's own: KIT_TESTS PASS checks=42 user=1000. The archive built there is `ba4ba51d541306cb2bc935abc545c35e3e7293a86b125a98aaaad4e693e01046`. Log: [`spark-kit-tests.log`](spark-kit-tests.log).
+
+No GPU work was run anywhere, and no outside install is on record yet.

@@ -11,7 +11,7 @@ a678626f9e6e3c4b880ba435316922ccf552d5d666669a4352ff370ba153e334  launch-kit/ass
 cfe6e67da852d88852e414eff6825692ab5507302f58018ec454c41d3e658ae9  launch-kit/assets/si_ad_verify_bit_prism.jpg
 030f35b7020e525adb2b9590f05b475b7118759e6d1eb1c5bac6552e29545d1e  launch-kit/assets/si_ad_verify_the_bit.jpg
 b5517b6a78d905723aeacda55b135f6ab0836d783a1609ea0b011864bc0ac3bd  .github/ISSUE_TEMPLATE/si2-kit-report.yml
-6c569908acd806bdc719871e98aff6ffe9e59654bd152b5db3b1c83cc34a4e4c  evidence/SI2-KIT-2.0.1-20261231/RECEIPT.md
+1d38c749a8b8d825438eb18e2e48affccf51ae7d44bfd8986d3b54707f701bf8  evidence/SI2-KIT-2.0.1-20261231/RECEIPT.md
 35b56a1b90c050d36d1aabdf40f42ac8de54d463f7898634c9e58d8dff5bd868  evidence/SI2-KIT-2.0.1-20261231/gate-si2-live.log
 3f501b102ac7f671573c64b0b63dae3def771b8d8a5e22f07982ed9958a1e152  evidence/SI2-KIT-2.0.1-20261231/installer-tests.log
 574c0e73f76d2f832ea2b7781dd307be623a11a0dc8abd55b14d5330b61b9376  evidence/SI2-KIT-2.0.1-20261231/kit-tests.log
@@ -22,3 +22,4 @@ a720bb3c3b5ff81fafb362fcddcf1a47042006d4ef4e3cfb5cffce713efa96e8  kit-2.0/build-
 6d40430b36cb61bad92d0f0e3a605dba1347da15f10df9e82a15b592e4c7bf5c  kit-2.0/si2_doctor.om
 60a6e4ff784e1eeb177c3f0103b982349601ede7ef1938c81bbd3a1f3f67788c  kit-2.0/tests/test-kit.sh
 c8c036fe3088d5a2c73b172cd148e977fd98ea3104c4a932f74fd47f202dc642  kit-2.0/RELEASE-NOTES-2.0.1.md
+13bc9639abba899a0e4d5438edb5790089e2fd937b05069d7029e147b89811d1  evidence/SI2-KIT-2.0.1-20261231/spark-kit-tests.log
