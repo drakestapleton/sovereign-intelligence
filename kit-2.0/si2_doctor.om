@@ -1,0 +1,1293 @@
+om2
+note SPDX-License-Identifier: MIT
+note Copyright (c) 2026 Drake Stapleton
+note kit-2.0/si2_doctor.om: checks, reports on and removes an installed Sovereign Intelligence 2.0 kit.
+note
+note   si2-doctor check [PREFIX]          compare every installed file with its SHA-256, then run the self-tests
+note   si2-doctor report [PREFIX] [FILE]  the same, and save the result to FILE (default si2-report.txt)
+note   si2-doctor uninstall PREFIX        remove the files this kit installed, and only those
+note
+note PREFIX is the folder given to install-si-2.0.sh (default $HOME/.local; uninstall needs it spelled out).
+note It reads PREFIX/share/si-2.0/SHA256SUMS.txt, the list the installer left there.
+note
+note Rules it keeps:
+note   - No program is run unless every installed file matches its hash.
+note   - uninstall deletes a file only while its hash still matches. A changed file stays, is named, and
+note     the list stays with it (exit 1). Folders are removed only when they are empty.
+note   - It opens no GPU device and no network address except 127.0.0.1 (inside the mesh and si2-live self-tests).
+note   - The report holds no user name, computer name, serial number or home folder.
+note   - Self-tests write to /tmp/si2-doctor.PID. si2-live also uses the fixed folder /tmp/omega-metabd-wx. Both
+note     are removed afterwards, the second only when this run made it.
+note
+note Build: omc < kit-2.0/si2_doctor.om > si2-doctor
+note Exit codes: 0 pass, 1 a check failed or a file was kept, 2 usage or no installed kit.
+
+global s2_ok ulong 1
+global s2_k uint 64
+global s2_h uint 8
+global s2_w uint 64
+global s2_buf uchar 64
+global s2_n ulong 1
+global s2_tot ulong 1
+global s2_out uchar 32
+
+note string slots: 12 slots of 8192 bytes, lengths in g_l
+const SZ ulong 8192
+const S_PFX ulong 0
+const S_SUMS ulong 1
+const S_BASE ulong 2
+const S_A ulong 3
+const S_B ulong 4
+const S_SCR ulong 5
+const S_FILE ulong 6
+const S_OUT ulong 7
+const S_ENV ulong 8
+const S_CMD ulong 9
+const S_NAME ulong 10
+const S_WALK ulong 11
+global g_s uchar 98304
+global g_l ulong 12
+
+note g_v: output length, report length, saving a report, bad files, good files, failed tests, passed tests, list size, log size
+const V_ON ulong 0
+const V_RN ulong 1
+const V_SAVE ulong 2
+const V_FBAD ulong 3
+const V_FOK ulong 4
+const V_TBAD ulong 5
+const V_TOK ulong 6
+const V_SUMN ulong 7
+const V_LOGN ulong 8
+const V_AV ulong 9
+global g_v ulong 16
+
+global g_out uchar 8192
+global g_rep uchar 65536
+global g_io uchar 65536
+global g_sum uchar 65536
+global g_db uchar 32768
+global g_av uchar 16384
+global g_st uchar 4
+global g_dig uchar 24
+
+text u_use "Usage:\n  si2-doctor check [PREFIX]\n  si2-doctor report [PREFIX] [FILE]\n  si2-doctor uninstall PREFIX\n\nPREFIX is the folder you gave install-si-2.0.sh (default for check and report: $HOME/.local).\n"
+text c_check "check"
+text c_report "report"
+text c_uninst "uninstall"
+text c_h "-h"
+text c_help "--help"
+text n_home "HOME="
+text p_local "/.local"
+text p_sums "/share/si-2.0/SHA256SUMS.txt"
+text p_sumname "SHA256SUMS.txt"
+text p_bin "/bin/"
+text p_share "/share/si-2.0/"
+text p_dsi "/share/si-2.0"
+text p_dshare "/share"
+text p_dbin "/bin"
+text p_scr "/tmp/si2-doctor."
+text p_wx "/tmp/omega-metabd-wx"
+text m_wx "NOTE /tmp/omega-metabd-wx was there already and was left alone. If si2-live fails, delete it and run this again.\n"
+text p_log "/log"
+text p_src "/t.om"
+text p_prog "/t"
+text p_rep "si2-report.txt"
+text q_src "om2\nfn main to int\nret 42\nend\n"
+text t_omc "omc"
+text t_ng "ng"
+text t_ngcheck "ngcheck"
+text t_ngrun "ngrun"
+text t_ir "si2-gate-ir"
+text t_memo "si2-gate-memo"
+text t_replay "si2-gate-replay"
+text t_physics "si2-gate-physics"
+text t_mesh "si2-gate-mesh"
+text t_metabd "omega-metabd"
+text t_live "si2-live"
+text t_reflex "omega-reflex-client"
+text t_aienux "aienux-si2"
+text a_gate "gate"
+text a_dir "--dir"
+text a_demo "demo"
+text a_self "selftest"
+text d_ir "/ir"
+text d_memo "/memo"
+text d_replay "/replay"
+text d_mesh "/mesh"
+text d_wx "/wx"
+text d_lm "/live-memo"
+text d_lw "/live-wx"
+text d_lj "/live-journal"
+text l_compile "omc-compiles-and-runs"
+text m_exit42 "a new program was compiled, ran and answered 42"
+text m_head "SI2_DOCTOR kit=2.0.1\n"
+text m_sys "SYSTEM product="
+text m_kern "SYSTEM kernel="
+text m_os "SYSTEM os="
+text m_dgx "SYSTEM dgx_software="
+text m_unk "unknown"
+text k_osname "PRETTY_NAME="
+text k_dgx "DGX_SWBUILD_VERSION="
+text f_dmi "/sys/devices/virtual/dmi/id/product_name"
+text f_kern "/proc/sys/kernel/osrelease"
+text f_os "/etc/os-release"
+text f_dgx "/etc/dgx-release"
+text m_fok "FILE PASS "
+text m_fbad "FILE FAIL "
+text m_changed " changed\n"
+text m_missing " missing\n"
+text m_tok "TEST PASS "
+text m_tbad "TEST FAIL "
+text m_rc " rc="
+text m_bar " | "
+text m_notrun "TESTS NOT_RUN reason=installed_files_do_not_match\n"
+text m_pass "SI2_DOCTOR PASS action="
+text m_fail "SI2_DOCTOR FAIL action="
+text m_files " files="
+text m_fb " files_failed="
+text m_tests " tests="
+text m_tb " tests_failed="
+text m_removed "REMOVED "
+text m_kept "KEPT "
+text m_keptwhy " changed since install, delete it yourself if you do not need it\n"
+text m_gone "ALREADY_GONE "
+text m_remn " removed="
+text m_keptn " kept="
+text e_nokit "SI2_DOCTOR FAIL reason=no_installed_kit_at:"
+text e_list "SI2_DOCTOR FAIL reason=bad_checksum_list\n"
+text e_long "SI2_DOCTOR FAIL reason=argument_too_long\n"
+text e_scr "SI2_DOCTOR FAIL reason=cannot_create_scratch_folder\n"
+text e_repx "SI2_DOCTOR FAIL reason=report_file_exists_or_cannot_be_written:"
+text m_saved "REPORT_SAVED "
+text m_nl "\n"
+
+fn s2_setup to void
+if eq get s2_ok 0 1
+ret
+end
+put s2_k 0 1116352408
+put s2_k 1 1899447441
+put s2_k 2 3049323471
+put s2_k 3 3921009573
+put s2_k 4 961987163
+put s2_k 5 1508970993
+put s2_k 6 2453635748
+put s2_k 7 2870763221
+put s2_k 8 3624381080
+put s2_k 9 310598401
+put s2_k 10 607225278
+put s2_k 11 1426881987
+put s2_k 12 1925078388
+put s2_k 13 2162078206
+put s2_k 14 2614888103
+put s2_k 15 3248222580
+put s2_k 16 3835390401
+put s2_k 17 4022224774
+put s2_k 18 264347078
+put s2_k 19 604807628
+put s2_k 20 770255983
+put s2_k 21 1249150122
+put s2_k 22 1555081692
+put s2_k 23 1996064986
+put s2_k 24 2554220882
+put s2_k 25 2821834349
+put s2_k 26 2952996808
+put s2_k 27 3210313671
+put s2_k 28 3336571891
+put s2_k 29 3584528711
+put s2_k 30 113926993
+put s2_k 31 338241895
+put s2_k 32 666307205
+put s2_k 33 773529912
+put s2_k 34 1294757372
+put s2_k 35 1396182291
+put s2_k 36 1695183700
+put s2_k 37 1986661051
+put s2_k 38 2177026350
+put s2_k 39 2456956037
+put s2_k 40 2730485921
+put s2_k 41 2820302411
+put s2_k 42 3259730800
+put s2_k 43 3345764771
+put s2_k 44 3516065817
+put s2_k 45 3600352804
+put s2_k 46 4094571909
+put s2_k 47 275423344
+put s2_k 48 430227734
+put s2_k 49 506948616
+put s2_k 50 659060556
+put s2_k 51 883997877
+put s2_k 52 958139571
+put s2_k 53 1322822218
+put s2_k 54 1537002063
+put s2_k 55 1747873779
+put s2_k 56 1955562222
+put s2_k 57 2024104815
+put s2_k 58 2227730452
+put s2_k 59 2361852424
+put s2_k 60 2428436474
+put s2_k 61 2756734187
+put s2_k 62 3204031479
+put s2_k 63 3329325298
+put s2_ok 0 1
+end
+
+fn s2_init to void
+s2_setup
+put s2_h 0 1779033703
+put s2_h 1 3144134277
+put s2_h 2 1013904242
+put s2_h 3 2773480762
+put s2_h 4 1359893119
+put s2_h 5 2600822924
+put s2_h 6 528734635
+put s2_h 7 1541459225
+put s2_n 0 0
+put s2_tot 0 0
+end
+
+fn s2_rounds to void
+a = get s2_h 0
+b = get s2_h 1
+c = get s2_h 2
+d = get s2_h 3
+e = get s2_h 4
+f = get s2_h 5
+g = get s2_h 6
+h = get s2_h 7
+for r2 ulong 64
+x2 = or shr e 6 shl e 26
+x2 = xor x2 or shr e 11 shl e 21
+x2 = xor x2 or shr e 25 shl e 7
+x2 = add x2 h
+x2 = add x2 xor and e f and not e g
+x2 = add x2 get s2_k r2
+x2 = add x2 get s2_w r2
+h = g
+g = f
+f = e
+e = add d x2
+d = c
+c = b
+b = a
+y2 = or shr b 2 shl b 30
+y2 = xor y2 or shr b 13 shl b 19
+y2 = xor y2 or shr b 22 shl b 10
+x2 = add x2 y2
+y2 = xor and b c and b d
+y2 = xor y2 and c d
+a = add x2 y2
+end
+put s2_h 0 add get s2_h 0 a
+put s2_h 1 add get s2_h 1 b
+put s2_h 2 add get s2_h 2 c
+put s2_h 3 add get s2_h 3 d
+put s2_h 4 add get s2_h 4 e
+put s2_h 5 add get s2_h 5 f
+put s2_h 6 add get s2_h 6 g
+put s2_h 7 add get s2_h 7 h
+end
+
+fn s2_compress to void
+for t ulong 16
+p = mul t 4
+v = or shl uint get s2_buf p 24 shl uint get s2_buf add p 1 16
+v = or v or shl uint get s2_buf add p 2 8 uint get s2_buf add p 3
+put s2_w t v
+end
+for u ulong 48
+i = add u 16
+x = get s2_w sub i 2
+s = or shr x 17 shl x 15
+s = xor s or shr x 19 shl x 13
+s = xor s shr x 10
+y = get s2_w sub i 15
+r = or shr y 7 shl y 25
+r = xor r or shr y 18 shl y 14
+r = xor r shr y 3
+s = add s get s2_w sub i 7
+r = add r get s2_w sub i 16
+put s2_w i add s r
+end
+s2_rounds
+end
+
+fn s2_byte b uchar to void
+n = get s2_n 0
+put s2_buf n b
+n = add n 1
+if eq n 64
+s2_compress
+n = ulong 0
+end
+put s2_n 0 n
+put s2_tot 0 add get s2_tot 0 1
+end
+
+fn s2_fin to void
+bits = mul get s2_tot 0 8
+n = get s2_n 0
+put s2_buf n 128
+n = add n 1
+if gt n 56
+while lt n 64 bound 64
+put s2_buf n 0
+n = add n 1
+end
+s2_compress
+n = ulong 0
+end
+while lt n 56 bound 64
+put s2_buf n 0
+n = add n 1
+end
+for k ulong 8
+put s2_buf add 56 k uchar and shr bits mul sub 7 k 8 255
+end
+s2_compress
+put s2_n 0 0
+for j ulong 8
+w = ulong get s2_h j
+o = mul j 4
+put s2_out o uchar and shr w 24 255
+put s2_out add o 1 uchar and shr w 16 255
+put s2_out add o 2 uchar and shr w 8 255
+put s2_out add o 3 uchar and w 255
+end
+end
+
+fn hexd v ulong to uchar
+if lt v 10
+ret uchar add v 48
+end
+ret uchar add v 87
+end
+
+note ---- output: standard output, and the report buffer while V_SAVE is 1
+fn oflush to void
+n = get g_v V_ON
+p = ulong 0
+while lt p n bound 8193
+k = write 1 g_out p sub n p
+if le k 0
+break
+end
+p = add p ulong k
+end
+put g_v V_ON 0
+end
+
+fn oc c uchar to void
+n = get g_v V_ON
+if ge n 8192
+oflush
+n = get g_v V_ON
+end
+put g_out n c
+put g_v V_ON add n 1
+if eq get g_v V_SAVE 1
+r = get g_v V_RN
+if lt r 65536
+put g_rep r c
+put g_v V_RN add r 1
+end
+end
+end
+
+fn ot t view uchar * to void
+for i ulong len t bound 4096
+oc get t i
+end
+end
+
+fn os k ulong to void
+b = mul k SZ
+for i ulong get g_l k bound 8192
+oc get g_s add b i
+end
+end
+
+fn onum v ulong to void
+if eq v 0
+oc 48
+ret
+end
+x = v
+k = ulong 0
+while gt x 0 bound 24
+put g_dig k uchar add 48 rem x 10
+x = div x 10
+k = add k 1
+end
+while gt k 0 bound 24
+k = sub k 1
+oc get g_dig k
+end
+end
+
+fn quit code int to void
+oflush
+exit code
+end
+
+note ---- slots
+fn sclr k ulong to void
+put g_l k 0
+end
+
+fn sc k ulong c uchar to void
+n = get g_l k
+if ge n 8191
+ot e_long
+quit 2
+end
+put g_s add mul k SZ n c
+put g_l k add n 1
+end
+
+fn st k ulong t view uchar * to void
+for i ulong len t bound 4096
+sc k get t i
+end
+end
+
+fn ss k ulong j ulong to void
+b = mul j SZ
+for i ulong get g_l j bound 8192
+sc k get g_s add b i
+end
+end
+
+fn snum k ulong v ulong to void
+x = v
+d = ulong 0
+if eq v 0
+sc k 48
+end
+while gt x 0 bound 24
+put g_dig d uchar add 48 rem x 10
+x = div x 10
+d = add d 1
+end
+while gt d 0 bound 24
+d = sub d 1
+sc k get g_dig d
+end
+end
+
+note path: slot k = PREFIX then t
+fn path k ulong t view uchar * to void
+sclr k
+ss k S_PFX
+st k t
+end
+
+note scr: slot k = scratch folder then t
+fn scr k ulong t view uchar * to void
+sclr k
+ss k S_SCR
+st k t
+end
+
+fn seq k ulong t view uchar * to bool
+if ne get g_l k len t
+ret false
+end
+b = mul k SZ
+for i ulong len t bound 4096
+if ne get g_s add b i get t i
+ret false
+end
+end
+ret true
+end
+
+fn arg i ulong k ulong to void
+r = argread i g_s mul k SZ 8191
+if lt r 0
+ot e_long
+quit 2
+end
+put g_l k ulong r
+end
+
+fn homeprefix to void
+sclr S_PFX
+for i ulong ulong envcnt bound 65536
+b = mul S_ENV SZ
+r = envread i g_s b 8191
+if gt r 5
+hit = true
+for j ulong 5
+if ne get g_s add b j get n_home j
+hit = false
+end
+end
+if and hit eq get g_l S_PFX 0
+for m ulong sub ulong r 5 bound 8192
+sc S_PFX get g_s add add b 5 m
+end
+end
+end
+end
+st S_PFX p_local
+end
+
+note ---- hashing
+note hashfile: SHA-256 of the regular file named by slot p (links are not followed); false if unreadable
+fn hashfile p ulong to bool
+fd = fopen g_s mul p SZ get g_l p 557056 0
+if lt fd 0
+ret false
+end
+s2_init
+ok = true
+while true bound 1048576
+k = read int fd g_io 0 65536
+if lt k 0
+ok = false
+break
+end
+if eq k 0
+break
+end
+for i ulong ulong k bound 65536
+s2_byte get g_io i
+end
+end
+z = fclose int fd
+s2_fin
+ret ok
+end
+
+fn hexeq o ulong to bool
+for j ulong 32
+b = ulong get s2_out j
+if ne get g_sum add o mul j 2 hexd shr b 4
+ret false
+end
+if ne get g_sum add add o mul j 2 1 hexd and b 15
+ret false
+end
+end
+ret true
+end
+
+note ---- the installed list
+fn loadsums to void
+path S_SUMS p_sums
+fd = fopen g_s mul S_SUMS SZ get g_l S_SUMS 557056 0
+if lt fd 0
+ot e_nokit
+os S_PFX
+ot m_nl
+quit 2
+end
+n = ulong 0
+while lt n 65536 bound 65537
+k = read int fd g_sum n sub 65536 n
+if le k 0
+break
+end
+n = add n ulong k
+end
+z = fclose int fd
+if or eq n 0 ge n 65536
+ot e_list
+quit 2
+end
+put g_v V_SUMN n
+end
+
+note entry: read the line at offset o. S_BASE gets the file name; the offset of the next line is returned.
+note A line that is not "64 hex, two spaces, a plain path" stops the program: the list cannot be trusted.
+fn entry o ulong to ulong
+n = get g_v V_SUMN
+q = o
+while lt q n bound 65537
+if eq get g_sum q 10
+break
+end
+q = add q 1
+end
+sclr S_BASE
+if eq q o
+ret add q 1
+end
+if lt sub q o 67
+ot e_list
+quit 2
+end
+for i ulong 64
+c = get g_sum add o i
+if not or and ge c 48 le c 57 and ge c 97 le c 102
+ot e_list
+quit 2
+end
+end
+if not and eq get g_sum add o 64 32 eq get g_sum add o 65 32
+ot e_list
+quit 2
+end
+for p ulong sub sub q o 66 bound 8192
+d = get g_sum add add o 66 p
+if or le d 32 ge d 127
+ot e_list
+quit 2
+end
+sc S_BASE d
+if eq d 47
+sclr S_BASE
+end
+end
+if eq get g_l S_BASE 0
+ot e_list
+quit 2
+end
+if eq get g_s mul S_BASE SZ 46
+ot e_list
+quit 2
+end
+ret add q 1
+end
+
+note locate: S_A = where S_BASE is installed (bin first, then share/si-2.0); false when in neither
+fn locate to bool
+path S_A p_bin
+ss S_A S_BASE
+if eq faccess g_s mul S_A SZ get g_l S_A 0 0
+ret true
+end
+path S_A p_share
+ss S_A S_BASE
+ret eq faccess g_s mul S_A SZ get g_l S_A 0 0
+end
+
+fn bump k ulong to void
+put g_v k add get g_v k 1
+end
+
+fn files to void
+o = ulong 0
+n = get g_v V_SUMN
+while lt o n bound 65537
+nx = entry o
+if gt get g_l S_BASE 0
+if not locate
+ot m_fbad
+os S_BASE
+ot m_missing
+bump V_FBAD
+end
+if locate
+same = hashfile S_A
+if same
+same = hexeq o
+end
+if same
+ot m_fok
+os S_BASE
+ot m_nl
+bump V_FOK
+end
+if not same
+ot m_fbad
+os S_BASE
+ot m_changed
+bump V_FBAD
+end
+end
+end
+o = nx
+end
+end
+
+note ---- running a program
+fn avnew to void
+put g_av 0 0
+put g_av 1 0
+put g_v V_AV 2
+end
+
+fn avslot k ulong to void
+put g_av 0 add get g_av 0 1
+p = get g_v V_AV
+n = get g_l k
+if gt add add p n 2 16384
+ot e_long
+quit 2
+end
+put g_av p uchar and n 255
+put g_av add p 1 uchar shr n 8
+b = mul k SZ
+for i ulong n bound 8192
+put g_av add add p 2 i get g_s add b i
+end
+put g_v V_AV add add p 2 n
+end
+
+fn avtext t view uchar * to void
+sclr S_B
+st S_B t
+avslot S_B
+end
+
+note avbin: add PREFIX/bin/t
+fn avbin t view uchar * to void
+path S_B p_bin
+st S_B t
+avslot S_B
+end
+
+fn avscr t view uchar * to void
+scr S_B t
+avslot S_B
+end
+
+note launch: run g_av with standard input from slot inp (or none when inp is 99) and output to slot outp;
+note returns the exit code, 128 and up for a signal, 253 to 255 when it could not be run
+fn launch inp ulong outp ulong to ulong
+oflush
+nul = int -1
+if lt inp 12
+nul = int fopen g_s mul inp SZ get g_l inp 524288 0
+if lt nul 0
+ret 255
+end
+end
+ofd = fopen g_s mul outp SZ get g_l outp 524865 448
+if lt ofd 0
+ret 255
+end
+pid = fork
+if lt pid 0
+ret 254
+end
+if eq pid 0
+if ge nul 0
+d0 = dupfd nul 0 0
+end
+d1 = dupfd int ofd 1 0
+d2 = dupfd int ofd 2 0
+r = execprog g_av 0 get g_v V_AV
+exit 127
+end
+z = fclose int ofd
+if ge nul 0
+z2 = fclose nul
+end
+w = waitpid int pid g_st 0 4 0
+if ne w pid
+ret 253
+end
+if ne get g_st 0 0
+ret add 128 ulong and get g_st 0 127
+end
+ret ulong get g_st 1
+end
+
+note lastline: print the last line of the log, printable bytes only
+fn lastline to void
+fd = fopen g_s mul S_CMD SZ get g_l S_CMD 524288 0
+if lt fd 0
+ret
+end
+n = ulong 0
+while lt n 65536 bound 65537
+k = read int fd g_io n sub 65536 n
+if le k 0
+break
+end
+n = add n ulong k
+end
+z = fclose int fd
+while gt n 0 bound 65537
+if gt get g_io sub n 1 32
+break
+end
+n = sub n 1
+end
+s = n
+while gt s 0 bound 65537
+if eq get g_io sub s 1 10
+break
+end
+s = sub s 1
+end
+for i ulong sub n s bound 65536
+c = get g_io add s i
+if and and ge c 32 lt c 127 lt i 300
+oc c
+end
+end
+end
+
+fn result t view uchar * rc ulong want ulong to void
+if eq rc want
+ot m_tok
+bump V_TOK
+end
+if ne rc want
+ot m_tbad
+bump V_TBAD
+end
+ot t
+ot m_rc
+onum rc
+ot m_bar
+end
+
+note plain: run g_av and report it under name t
+fn plain t view uchar * to void
+scr S_CMD p_log
+rc = launch 99 S_CMD
+result t rc 0
+lastline
+ot m_nl
+end
+
+fn mk t view uchar * to void
+scr S_B t
+m = makedir g_s mul S_B SZ get g_l S_B 448
+end
+
+note rmtree: delete the folder in S_WALK and all in it. Links are removed, never followed. It only ever
+note starts at the scratch folder this run made.
+fn rmtree depth ulong to void
+if gt depth 32
+ret
+end
+keep = get g_l S_WALK
+for round ulong 1000000
+fd = fopen g_s mul S_WALK SZ keep 573440 0
+if lt fd 0
+ret
+end
+found = false
+isdir = false
+while not found bound 1000000
+k = getdnts int fd g_db 0 32768
+if le k 0
+break
+end
+p = ulong 0
+while lt p ulong k bound 32769
+rl = add ulong get g_db add p 16 mul ulong get g_db add p 17 256
+if eq rl 0
+break
+end
+o = add p 19
+n = ulong 0
+while lt add o n add p rl bound 32769
+if eq get g_db add o n 0
+break
+end
+n = add n 1
+end
+dot = and eq n 1 eq get g_db o 46
+dd = and eq n 2 and eq get g_db o 46 eq get g_db add o 1 46
+if not or dot dd
+isdir = eq get g_db add p 18 4
+sc S_WALK 47
+for i ulong n bound 512
+sc S_WALK get g_db add o i
+end
+found = true
+break
+end
+p = add p rl
+end
+end
+z = fclose int fd
+if not found
+break
+end
+bad = long 0
+if isdir
+rmtree add depth 1
+end
+if not isdir
+bad = long unlink g_s mul S_WALK SZ get g_l S_WALK
+end
+put g_l S_WALK keep
+if lt bad 0
+ret
+end
+end
+r = rmdir g_s mul S_WALK SZ keep
+end
+
+fn tests to void
+sclr S_SCR
+st S_SCR p_scr
+snum S_SCR ulong getpid
+m = makedir g_s mul S_SCR SZ get g_l S_SCR 448
+if lt m 0
+ot e_scr
+quit 1
+end
+mw = makedir p_wx 0 len p_wx 448
+ours = ge mw 0
+if not ours
+ot m_wx
+end
+note 1. the compiler: write a program, compile it, run it
+scr S_A p_src
+fd = fopen g_s mul S_A SZ get g_l S_A 524865 384
+w = long -1
+if ge fd 0
+w = long write int fd q_src 0 len q_src
+z = fclose int fd
+end
+rc = ulong 255
+if gt w 0
+avnew
+avbin t_omc
+scr S_CMD p_prog
+rc = launch S_A S_CMD
+end
+if eq rc 0
+avnew
+avscr p_prog
+scr S_CMD p_log
+rc = launch 99 S_CMD
+end
+result l_compile rc 42
+if eq rc 42
+ot m_exit42
+end
+ot m_nl
+note 2. the gates and self-tests
+mk d_ir
+avnew
+avbin t_ir
+avbin t_ng
+avbin t_ngcheck
+avscr d_ir
+plain t_ir
+mk d_memo
+avnew
+avbin t_memo
+avscr d_memo
+avbin t_ng
+avbin t_ngcheck
+plain t_memo
+mk d_replay
+avnew
+avbin t_replay
+avbin t_ngrun
+avscr d_replay
+plain t_replay
+avnew
+avbin t_physics
+plain t_physics
+mk d_mesh
+avnew
+avbin t_mesh
+avscr d_mesh
+plain t_mesh
+mk d_wx
+avnew
+avbin t_metabd
+avtext a_gate
+avtext a_dir
+avscr d_wx
+plain t_metabd
+avnew
+avbin t_live
+avtext a_demo
+avscr d_lm
+avscr d_lw
+avscr d_lj
+plain t_live
+avnew
+avbin t_reflex
+avtext a_self
+plain t_reflex
+avnew
+avbin t_aienux
+plain t_aienux
+sclr S_WALK
+ss S_WALK S_SCR
+rmtree 0
+if ours
+sclr S_WALK
+st S_WALK p_wx
+rmtree 0
+end
+end
+
+note ---- system facts for the report
+note slurp: up to 4096 bytes of file t into g_io; the count is returned
+fn slurp t view uchar * to ulong
+fd = fopen t 0 len t 524288 0
+if lt fd 0
+ret 0
+end
+k = read int fd g_io 0 4096
+z = fclose int fd
+if le k 0
+ret 0
+end
+ret ulong k
+end
+
+fn value from ulong n ulong to void
+i = from
+c0 = ulong 0
+while lt i n bound 4097
+c = get g_io i
+if eq c 10
+break
+end
+if and and ge c 32 lt c 127 ne c 34
+oc c
+c0 = add c0 1
+end
+i = add i 1
+end
+if eq c0 0
+ot m_unk
+end
+ot m_nl
+end
+
+note keyed: the value of the line that starts with key in file t
+fn keyed t view uchar * key view uchar * to void
+n = slurp t
+s = ulong 0
+while lt s n bound 4097
+hit = le add s len key n
+if hit
+for i ulong len key bound 64
+if ne get g_io add s i get key i
+hit = false
+break
+end
+end
+end
+if hit
+value add s len key n
+ret
+end
+while lt s n bound 4097
+s = add s 1
+if eq get g_io sub s 1 10
+break
+end
+end
+end
+value 0 0
+end
+
+fn system to void
+ot m_sys
+value 0 slurp f_dmi
+ot m_kern
+value 0 slurp f_kern
+ot m_os
+keyed f_os k_osname
+ot m_dgx
+keyed f_dgx k_dgx
+end
+
+note ---- commands
+fn check act view uchar * to int
+ot m_head
+system
+loadsums
+files
+bad = get g_v V_FBAD
+if gt bad 0
+ot m_notrun
+end
+if eq bad 0
+tests
+end
+bad = add bad get g_v V_TBAD
+if eq bad 0
+ot m_pass
+end
+if ne bad 0
+ot m_fail
+end
+ot act
+ot m_files
+onum get g_v V_FOK
+ot m_fb
+onum get g_v V_FBAD
+ot m_tests
+onum get g_v V_TOK
+ot m_tb
+onum get g_v V_TBAD
+ot m_nl
+if eq bad 0
+ret 0
+end
+ret 1
+end
+
+fn report to int
+fd = fopen g_s mul S_OUT SZ get g_l S_OUT 524481 420
+if lt fd 0
+ot e_repx
+os S_OUT
+ot m_nl
+ret 2
+end
+put g_v V_SAVE 1
+rc = check c_report
+put g_v V_SAVE 0
+n = get g_v V_RN
+p = ulong 0
+while lt p n bound 65537
+k = write int fd g_rep p sub n p
+if le k 0
+break
+end
+p = add p ulong k
+end
+z = fclose int fd
+if lt p n
+ot e_repx
+os S_OUT
+ot m_nl
+ret 2
+end
+ot m_saved
+os S_OUT
+ot m_nl
+ret rc
+end
+
+fn rmempty t view uchar * to void
+path S_A t
+r = rmdir g_s mul S_A SZ get g_l S_A
+end
+
+fn uninstall to int
+loadsums
+note read the whole list once before deleting anything, so a damaged list deletes nothing
+o = ulong 0
+n = get g_v V_SUMN
+while lt o n bound 65537
+o = entry o
+end
+gone = ulong 0
+kept = ulong 0
+p = ulong 0
+while lt p n bound 65537
+nx = entry p
+if gt get g_l S_BASE 0
+if not locate
+ot m_gone
+os S_BASE
+ot m_nl
+end
+if locate
+same = hashfile S_A
+if same
+same = hexeq p
+end
+if same
+same = ge unlink g_s mul S_A SZ get g_l S_A 0
+end
+if same
+ot m_removed
+os S_BASE
+ot m_nl
+gone = add gone 1
+end
+if not same
+ot m_kept
+os S_BASE
+ot m_keptwhy
+kept = add kept 1
+end
+end
+end
+p = nx
+end
+if eq kept 0
+u = unlink g_s mul S_SUMS SZ get g_l S_SUMS
+if ge u 0
+ot m_removed
+ot p_sumname
+ot m_nl
+gone = add gone 1
+end
+end
+rmempty p_dsi
+rmempty p_dshare
+rmempty p_dbin
+r = rmdir g_s mul S_PFX SZ get g_l S_PFX
+if eq kept 0
+ot m_pass
+end
+if ne kept 0
+ot m_fail
+end
+ot c_uninst
+ot m_remn
+onum gone
+ot m_keptn
+onum kept
+ot m_nl
+if eq kept 0
+ret 0
+end
+ret 1
+end
+
+fn usage to int
+ot u_use
+oflush
+ret 2
+end
+
+fn main to int
+na = ulong argcnt
+if lt na 2
+ret usage
+end
+arg 1 S_CMD
+if or seq S_CMD c_h seq S_CMD c_help
+u = usage
+ret 0
+end
+if ge na 3
+arg 2 S_PFX
+end
+if lt na 3
+homeprefix
+end
+if eq get g_l S_PFX 0
+ret usage
+end
+rc = int 2
+known = false
+if and seq S_CMD c_check le na 3
+known = true
+rc = check c_check
+end
+if and not known and seq S_CMD c_report le na 4
+known = true
+sclr S_OUT
+if eq na 4
+arg 3 S_OUT
+end
+if lt na 4
+st S_OUT p_rep
+end
+rc = report
+end
+if and not known and seq S_CMD c_uninst eq na 3
+known = true
+rc = uninstall
+end
+if not known
+ret usage
+end
+oflush
+ret rc
+end

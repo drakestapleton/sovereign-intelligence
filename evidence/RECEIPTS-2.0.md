@@ -29,6 +29,8 @@
 | `aienux si2_runtime` (`native/si2/si2_runtime.om`) | `5,076` | `a9599cec49931846040b73d1e1ae4f0bf97a9c341b4efe4dd07339cd90b99e67` | Static AArch64 ELF |
 | `omega-reflex-client` (`omega-gpu-vfio src/omega_reflex_client.om`) | `13,424` | `226c0ec9eb463cb0e10fd74820a7138e4ce52c57f89f0f046d85217aedb9fccb` | Static AArch64 ELF |
 
+**Correction, 2026-12-31:** the hashes above are right, and two byte counts are not. The file with hash `6ac2b1e7...` (`omc`) is `1,047,704` bytes, and the file with hash `8346d8f3...` (`ng`) is `814,780` bytes. I rebuilt both and the hashes matched; see [`SI2-KIT-2.0.1-20261231`](SI2-KIT-2.0.1-20261231/RECEIPT.md).
+
 ---
 
 ## 2. Formal Lean 4 Proofs (4/4 PASS, `0 sorry`, `0 native_decide`, Standard Axioms Only)

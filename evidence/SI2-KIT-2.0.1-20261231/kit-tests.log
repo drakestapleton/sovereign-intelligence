@@ -1,0 +1,87 @@
+== the guide, step by step
+ok    1 download checks (exit 0)
+ok    2 dry run (exit 0)
+ok    2 dry run writes nothing
+ok    3 install (exit 0)
+ok    4 check and report (exit 0)
+ok    4 the saved report is what was shown
+ok    5 report holds no home folder or computer name
+ok    5 report holds no user name
+ok    4 the check leaves nothing in /tmp
+ok    6 uninstall (exit 0)
+ok    6 the install folder is gone
+ok    6 nothing else was left in the home folder
+== things that must be refused
+ok    altered bundle file (exit 1)
+ok    unlisted bundle file (exit 1)
+ok    missing bundle file (exit 1)
+ok    a refused bundle installs nothing
+ok    check without a kit (exit 2)
+ok    uninstall without a kit (exit 2)
+ok    uninstall needs the folder (exit 2)
+ok    unknown command (exit 2)
+ok    help (exit 0)
+== an install that changed afterwards, beside the user's own files
+ok    install beside own files (exit 0)
+ok    install again over itself (exit 0)
+ok    a folder of the same name in /tmp is left alone (exit 0)
+ok    its contents survive
+ok    a changed file fails the check (exit 1)
+ok    no program runs when a file changed
+ok    an existing report is not overwritten (exit 2)
+ok    the existing file is unchanged
+ok    a missing file fails the check (exit 1)
+ok    uninstall keeps the changed file (exit 1)
+ok    uninstall says what was already gone
+ok    only own and changed files are left
+ok    uninstall again once restored (exit 0)
+ok    own files survive
+== a damaged or hostile list
+ok    a path outside the folder is not followed (exit 0)
+ok    the outside file survives
+ok    a damaged list deletes nothing (exit 2)
+ok    all 24 files are still there
+ok    a list naming .. is refused (exit 2)
+ok    a link in place of a file is kept (exit 1)
+ok    the link's target survives
+== report
+SI2_DOCTOR kit=2.0.1
+SYSTEM product=unknown
+SYSTEM kernel=6.18.44-fc-v5796
+SYSTEM os=Ubuntu 24.04.5 LTS
+SYSTEM dgx_software=unknown
+FILE PASS KIT.tsv
+FILE PASS LICENSE-APACHE-2.0-LLVM.txt
+FILE PASS LICENSE-MIT.txt
+FILE PASS MANIFEST-2.0.tsv
+FILE PASS NOTICE-aienux.txt
+FILE PASS NOTICE-omega-gpu-vfio.txt
+FILE PASS NOTICE-omega-mv.txt
+FILE PASS TESTER-GUIDE.md
+FILE PASS aienux-si2
+FILE PASS ng
+FILE PASS ngcheck
+FILE PASS ngrun
+FILE PASS omc
+FILE PASS omega-mesh
+FILE PASS omega-metabd
+FILE PASS omega-reflex-client
+FILE PASS si2-doctor
+FILE PASS si2-gate-ir
+FILE PASS si2-gate-memo
+FILE PASS si2-gate-mesh
+FILE PASS si2-gate-physics
+FILE PASS si2-gate-replay
+FILE PASS si2-live
+TEST PASS omc-compiles-and-runs rc=42 | a new program was compiled, ran and answered 42
+TEST PASS si2-gate-ir rc=0 | GATE-IR-V2 PASS checks=49 neg_controls=19 cli_checks=15 cli_neg=16
+TEST PASS si2-gate-memo rc=0 | GATE-MEMO PASS checks=72 neg_controls=19 xproc=3 entries=129 cli_checks=5 cli_neg=1
+TEST PASS si2-gate-replay rc=0 | GATE-REPLAY PASS checks=55 neg_controls=11 live_checks=17 live_neg=1
+TEST PASS si2-gate-physics rc=0 | GATE_PHYSICS PASS checks=10/10 neg_controls=10 hw_writes=0
+TEST PASS si2-gate-mesh rc=0 | GATE_MESH PASS checks=7/7 neg_controls=34 hw_writes=0
+TEST PASS omega-metabd rc=0 | OMEGA-METABD GATE PASS workloads=3 swaps=3 rollbacks=3 refusals=3 rwx_refusals=1
+TEST PASS si2-live rc=0 | SI2-LIVE DEMO PASS memo_hits=1 hw_writes=0
+TEST PASS omega-reflex-client rc=0 | OMEGA_REFLEX_SELFTEST: PASS (3/3 neg_ctrls, 10kHz_budget=100000ns)
+TEST PASS aienux-si2 rc=0 | AIENUX_SI2_RUNTIME: PASS (5/5 pillars, 6/6 neg_ctrls, hw_writes=0)
+SI2_DOCTOR PASS action=report files=23 files_failed=0 tests=10 tests_failed=0
+KIT_TESTS PASS checks=42 user=30033
